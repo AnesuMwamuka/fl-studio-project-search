@@ -166,9 +166,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Contact
 
-Your Name - your.email@example.com
+Your Name - mwamukaanesu@gmail.com
 
-Project Link: [https://github.com/yourusername/fl-studio-search](https://github.com/yourusername/fl-studio-search)
+Project Link: [https://github.com/AnesuMwamuka/fl-studio-search](https://github.com/AnesuMwamuka/fl-studio-search)
 
 ---
 ⭐ Don't forget to give the project a star if you found it helpful!

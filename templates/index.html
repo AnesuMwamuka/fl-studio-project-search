@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FL Studio Project Search{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i data-feather="bar-chart-2" class="me-2"></i>
+            Dashboard
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <i data-feather="file" class="text-primary mb-2" width="32" height="32"></i>
+                <h4 class="card-title">{{ stats.total_projects }}</h4>
+                <p class="card-text text-muted">Total Projects</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <i data-feather="check-circle" class="text-success mb-2" width="32" height="32"></i>
+                <h4 class="card-title">{{ stats.parsed_projects }}</h4>
+                <p class="card-text text-muted">Parsed Successfully</p>
+                <small class="text-muted">{{ stats.parse_success_rate }}% success rate</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <i data-feather="music" class="text-info mb-2" width="32" height="32"></i>
+                <h4 class="card-title">{{ stats.total_samples }}</h4>
+                <p class="card-text text-muted">Audio Samples</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <i data-feather="cpu" class="text-warning mb-2" width="32" height="32"></i>
+                <h4 class="card-title">{{ stats.total_plugins }}</h4>
+                <p class="card-text text-muted">Plugins Found</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="zap" class="me-2"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i data-feather="search" class="me-2"></i>
+                            Search Projects
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('scan') }}" class="btn btn-secondary btn-lg w-100 mb-3">
+                            <i data-feather="folder-plus" class="me-2"></i>
+                            Scan Directory
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary btn-lg w-100 mb-3">
+                            <i data-feather="list" class="me-2"></i>
+                            Browse Projects
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Chart -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="pie-chart" class="me-2"></i>
+                    Project Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="activity" class="me-2"></i>
+                    Recent Scans
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_scans %}
+                    <div class="list-group list-group-flush">
+                        {% for scan in recent_scans %}
+                            <div class="list-group-item bg-transparent border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ scan.scan_path|truncate(30) }}</h6>
+                                        <p class="mb-1 small text-muted">
+                                            {{ scan.projects_found }} projects found
+                                        </p>
+                                        <small class="text-muted">
+                                            {{ scan.start_time.strftime('%Y-%m-%d %H:%M') }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if scan.status == 'completed' else 'warning' }}">
+                                        {{ scan.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No scans performed yet</p>
+                    <div class="text-center">
+                        <a href="{{ url_for('scan') }}" class="btn btn-sm btn-outline-secondary">
+                            Start First Scan
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Getting Started -->
+{% if stats.total_projects == 0 %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i data-feather="play-circle" class="me-2"></i>
+                    Getting Started
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Welcome to FL Studio Project Search!</h6>
+                <p>To get started, you'll need to scan your FL Studio projects directory:</p>
+                <ol>
+                    <li>Click on "Scan Directory" in the navigation or above</li>
+                    <li>Enter the path to your FL Studio projects folder</li>
+                    <li>Wait for the scan to complete</li>
+                    <li>Start searching for projects, plugins, and samples!</li>
+                </ol>
+                <div class="mt-3">
+                    <a href="{{ url_for('scan') }}" class="btn btn-primary me-2">
+                        <i data-feather="folder" class="me-2"></i>
+                        Scan Projects Directory
+                    </a>
+                    <a href="{{ url_for('create_demo_data') }}" class="btn btn-outline-secondary">
+                        <i data-feather="play" class="me-2"></i>
+                        Try Demo Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Statistics Chart
+const ctx = document.getElementById('statsChart').getContext('2d');
+const statsChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Parsed Projects', 'Failed to Parse', 'Audio Samples', 'Plugins'],
+        datasets: [{
+            data: [
+                {{ stats.parsed_projects }},
+                {{ stats.total_projects - stats.parsed_projects }},
+                {{ stats.total_samples }},
+                {{ stats.total_plugins }}
+            ],
+            backgroundColor: [
+                'rgba(25, 135, 84, 0.8)',   // Success green
+                'rgba(220, 53, 69, 0.8)',   // Danger red
+                'rgba(13, 202, 240, 0.8)',  // Info blue
+                'rgba(255, 193, 7, 0.8)'    // Warning yellow
+            ],
+            borderWidth: 2,
+            borderColor: 'rgba(255, 255, 255, 0.1)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

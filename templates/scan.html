@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Directory - FL Studio Project Search{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i data-feather="folder" class="me-2"></i>
+            Scan Directory
+        </h1>
+    </div>
+</div>
+
+<!-- Scan Form -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="folder-plus" class="me-2"></i>
+                    Add FL Studio Projects
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('start_scan') }}" method="POST" id="scanForm">
+                    <div class="mb-3">
+                        <label for="scanPath" class="form-label">Directory Path</label>
+                        <input type="text" class="form-control" id="scanPath" name="scan_path" 
+                               placeholder="C:\Users\YourName\Documents\Image-Line\FL Studio\Projects" required>
+                        <div class="form-text">Enter the full path to your FL Studio projects directory.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="recursive" name="recursive" checked>
+                            <label class="form-check-label" for="recursive">
+                                Include subdirectories (recursive scan)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="scanButton">
+                            <i data-feather="play" class="me-2"></i>
+                            Start Scan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scan Progress (initially hidden) -->
+<div class="row mb-4" id="progressCard" style="display: none;">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="activity" class="me-2"></i>
+                    Scan Progress
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="progress mb-3" style="height: 30px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" id="progressBar" style="width: 0%">
+                        <span id="progressText">Initializing...</span>
+                    </div>
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-2">
+                            <h6 class="mb-0" id="foundCount">0</h6>
+                            <small class="text-muted">Found</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-2">
+                            <h6 class="mb-0" id="parsedCount">0</h6>
+                            <small class="text-muted">Parsed</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-2">
+                            <h6 class="mb-0" id="errorCount">0</h6>
+                            <small class="text-muted">Errors</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-2">
+                            <h6 class="mb-0" id="scanStatus">Running</h6>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instructions -->
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="info" class="me-2"></i>
+                    How Scanning Works
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>What happens during a scan:</h6>
+                        <ul class="list-unstyled">
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-primary"></i> Searches for .flp files in the directory</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-primary"></i> Parses project metadata (title, artist, BPM)</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-primary"></i> Extracts plugin and sample information</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-primary"></i> Generates audio fingerprints for samples</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-primary"></i> Stores everything in the database</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Tips for scanning:</h6>
+                        <ul class="list-unstyled">
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-success"></i> Make sure the path exists and is accessible</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-success"></i> Scanning may take time for large directories</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-success"></i> Audio fingerprinting requires sample files to exist</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1 text-success"></i> You can run multiple scans on different directories</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3" role="alert">
+                    <i data-feather="lightbulb" class="me-2"></i>
+                    <strong>Pro Tip:</strong> For best results, ensure your FL Studio projects contain embedded samples or that sample files are in their original locations.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let scanInterval;
+
+document.getElementById('scanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show progress card
+    document.getElementById('progressCard').style.display = 'block';
+    document.getElementById('scanButton').disabled = true;
+    document.getElementById('scanButton').innerHTML = '<i data-feather="loader" class="me-2"></i> Scanning...';
+    feather.replace();
+    
+    // Submit form
+    fetch(this.action, {
+        method: 'POST',
+        body: new FormData(this)
+    }).then(response => {
+        if (response.ok) {
+            return response.text();
+        }
+        throw new Error('Scan request failed');
+    }).then(html => {
+        // Parse the response to check for flash messages
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const alerts = doc.querySelectorAll('.alert');
+        
+        // Display flash messages
+        if (alerts.length > 0) {
+            const container = document.querySelector('.container');
+            const firstElement = container.querySelector('.row');
+            
+            alerts.forEach(alert => {
+                firstElement.parentNode.insertBefore(alert, firstElement);
+            });
+        }
+        
+        // Reset form
+        document.getElementById('scanButton').disabled = false;
+        document.getElementById('scanButton').innerHTML = '<i data-feather="play" class="me-2"></i> Start Scan';
+        document.getElementById('progressCard').style.display = 'none';
+        feather.replace();
+        
+    }).catch(error => {
+        console.error('Scan error:', error);
+        
+        // Show error message
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger alert-dismissible fade show';
+        alert.innerHTML = `
+            <strong>Error:</strong> ${error.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        const container = document.querySelector('.container');
+        const firstRow = container.querySelector('.row');
+        firstRow.parentNode.insertBefore(alert, firstRow);
+        
+        // Reset form
+        document.getElementById('scanButton').disabled = false;
+        document.getElementById('scanButton').innerHTML = '<i data-feather="play" class="me-2"></i> Start Scan';
+        document.getElementById('progressCard').style.display = 'none';
+        feather.replace();
+    });
+});
+
+function updateProgress() {
+    fetch('/api/scan/progress')
+        .then(response => response.json())
+        .then(data => {
+            if (data && Object.keys(data).length > 0) {
+                document.getElementById('foundCount').textContent = data.projects_found || 0;
+                document.getElementById('parsedCount').textContent = data.projects_parsed || 0;
+                document.getElementById('errorCount').textContent = data.errors_count || 0;
+                document.getElementById('scanStatus').textContent = data.status || 'Unknown';
+                
+                // Update progress bar
+                const progress = data.projects_found > 0 ? 
+                    (data.projects_parsed / data.projects_found) * 100 : 0;
+                document.getElementById('progressBar').style.width = progress + '%';
+                document.getElementById('progressText').textContent = 
+                    `${data.projects_parsed || 0} of ${data.projects_found || 0} projects processed`;
+                
+                // Stop updating if scan is complete
+                if (data.status === 'completed' || data.status === 'failed') {
+                    clearInterval(scanInterval);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Progress update error:', error);
+        });
+}
+
+// Start progress updates when scan starts
+document.getElementById('scanForm').addEventListener('submit', function() {
+    scanInterval = setInterval(updateProgress, 1000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title or project.filename }} - FL Studio Project Search{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i data-feather="file" class="me-2"></i>
+            {{ project.title or project.filename }}
+        </h1>
+        
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('projects') }}">Projects</a></li>
+                <li class="breadcrumb-item active">{{ project.filename }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Project Info -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="info" class="me-2"></i>
+                    Project Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Title:</dt>
+                    <dd class="col-sm-9">{{ project.title or 'Not specified' }}</dd>
+                    
+                    <dt class="col-sm-3">Artist:</dt>
+                    <dd class="col-sm-9">{{ project.artist or 'Not specified' }}</dd>
+                    
+                    <dt class="col-sm-3">Genre:</dt>
+                    <dd class="col-sm-9">{{ project.genre or 'Not specified' }}</dd>
+                    
+                    <dt class="col-sm-3">BPM:</dt>
+                    <dd class="col-sm-9">{{ project.bpm if project.bpm else 'Not specified' }}</dd>
+                    
+                    <dt class="col-sm-3">File Path:</dt>
+                    <dd class="col-sm-9 file-path">{{ project.filepath }}</dd>
+                    
+                    <dt class="col-sm-3">File Size:</dt>
+                    <dd class="col-sm-9">{{ (project.file_size / 1024 / 1024)|round(2) if project.file_size else 'Unknown' }} MB</dd>
+                    
+                    <dt class="col-sm-3">Last Modified:</dt>
+                    <dd class="col-sm-9">{{ project.last_modified.strftime('%Y-%m-%d %H:%M:%S') if project.last_modified else 'Unknown' }}</dd>
+                    
+                    <dt class="col-sm-3">Added:</dt>
+                    <dd class="col-sm-9">{{ project.created_date.strftime('%Y-%m-%d %H:%M:%S') if project.created_date else 'Unknown' }}</dd>
+                </dl>
+                
+                <div class="mt-3">
+                    {% if project.is_parsed %}
+                        <span class="badge bg-success">Successfully Parsed</span>
+                    {% else %}
+                        <span class="badge bg-warning">Parse Error</span>
+                    {% endif %}
+                </div>
+                
+                {% if not project.is_parsed and project.parse_error %}
+                    <div class="alert alert-warning mt-3">
+                        <strong>Parse Error:</strong> {{ project.parse_error }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="bar-chart-2" class="me-2"></i>
+                    Quick Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-warning">{{ project.plugins|length }}</h4>
+                        <small class="text-muted">Plugins</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-info">{{ project.samples|length }}</h4>
+                        <small class="text-muted">Samples</small>
+                    </div>
+                </div>
+                
+                <div class="mt-3 d-grid">
+                    <button type="button" class="btn btn-outline-secondary" 
+                            onclick="copyToClipboard('{{ project.filepath }}')">
+                        <i data-feather="copy" class="me-2"></i>
+                        Copy File Path
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Plugins -->
+{% if project.plugins %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="cpu" class="me-2"></i>
+                    Plugins ({{ project.plugins|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for plugin in project.plugins %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border">
+                                <div class="card-body p-3">
+                                    <h6 class="card-title mb-2">{{ plugin.plugin_name }}</h6>
+                                    {% if plugin.plugin_type %}
+                                        <span class="badge bg-secondary mb-2">{{ plugin.plugin_type }}</span>
+                                    {% endif %}
+                                    {% if plugin.preset_name %}
+                                        <p class="card-text small text-muted mb-1">
+                                            Preset: {{ plugin.preset_name }}
+                                        </p>
+                                    {% endif %}
+                                    {% if plugin.channel_number %}
+                                        <p class="card-text small text-muted mb-0">
+                                            Channel: {{ plugin.channel_number }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Samples -->
+{% if project.samples %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="music" class="me-2"></i>
+                    Audio Samples ({{ project.samples|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for sample in project.samples %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border">
+                                <div class="card-body p-3">
+                                    <h6 class="card-title mb-2">{{ sample.sample_name }}</h6>
+                                    <div class="mb-2">
+                                        {% if sample.sample_type %}
+                                            <span class="badge bg-info">{{ sample.sample_type.upper() }}</span>
+                                        {% endif %}
+                                        {% if sample.is_loop %}
+                                            <span class="badge bg-success">Loop</span>
+                                        {% endif %}
+                                        {% if sample.fingerprint_data %}
+                                            <span class="badge bg-warning">Fingerprinted</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    {% if sample.sample_path %}
+                                        <p class="card-text small text-muted mb-1 file-path">
+                                            {{ sample.sample_path|truncate(50) }}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if sample.duration %}
+                                        <p class="card-text small text-muted mb-1">
+                                            Duration: {{ sample.duration|round(2) }}s
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if sample.channel_number %}
+                                        <p class="card-text small text-muted mb-0">
+                                            Channel: {{ sample.channel_number }}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if sample.sample_path and sample.fingerprint_data %}
+                                        <div class="mt-2">
+                                            <a href="{{ url_for('search_similar', sample_path=sample.sample_path) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i data-feather="radio" width="14" height="14" class="me-1"></i>
+                                                Find Similar
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- No content message -->
+{% if not project.plugins and not project.samples %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i data-feather="alert-circle" class="text-muted mb-3" width="64" height="64"></i>
+                <h4 class="text-muted">No Plugins or Samples Found</h4>
+                <p class="text-muted">
+                    {% if not project.is_parsed %}
+                        This project couldn't be parsed successfully.
+                    {% else %}
+                        This project doesn't contain any detectable plugins or samples.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyToClipboard(text) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() {
+            showToast('Path copied to clipboard!', 'success');
+        }).catch(function() {
+            fallbackCopyToClipboard(text);
+        });
+    } else {
+        fallbackCopyToClipboard(text);
+    }
+}
+
+function fallbackCopyToClipboard(text) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+        document.execCommand('copy');
+        showToast('Path copied to clipboard!', 'success');
+    } catch (err) {
+        alert('Failed to copy to clipboard');
+    }
+    document.body.removeChild(textArea);
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type} border-0 position-fixed top-0 end-0 m-3`;
+    toast.setAttribute('role', 'alert');
+    toast.style.zIndex = '9999';
+    
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i data-feather="check" width="16" height="16" class="me-2"></i>
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    feather.replace();
+    
+    toast.addEventListener('hidden.bs.toast', function() {
+        if (document.body.contains(toast)) {
+            document.body.removeChild(toast);
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Search - FL Studio Project Search{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i data-feather="search" class="me-2"></i>
+            Search Projects
+        </h1>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form action="{{ url_for('search_results') }}" method="GET">
+                    <div class="mb-3">
+                        <label for="searchQuery" class="form-label">Search Query</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">
+                                <i data-feather="search" width="20" height="20"></i>
+                            </span>
+                            <input type="text" class="form-control" id="searchQuery" name="q" 
+                                   placeholder="Enter project name, plugin, sample, or artist..." 
+                                   value="{{ request.args.get('q', '') }}" required>
+                            <button type="submit" class="btn btn-primary">Search</button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="searchType" class="form-label">Search Type</label>
+                            <select class="form-select" id="searchType" name="type">
+                                <option value="all" {{ 'selected' if request.args.get('type') == 'all' }}>All</option>
+                                <option value="projects" {{ 'selected' if request.args.get('type') == 'projects' }}>Projects Only</option>
+                                <option value="plugins" {{ 'selected' if request.args.get('type') == 'plugins' }}>Plugins Only</option>
+                                <option value="samples" {{ 'selected' if request.args.get('type') == 'samples' }}>Samples Only</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Similarity Search -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="headphones" class="me-2"></i>
+                    Audio Similarity Search
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Find projects containing similar audio samples using audio fingerprinting.</p>
+                
+                <form action="{{ url_for('search_similar') }}" method="GET">
+                    <div class="mb-3">
+                        <label for="samplePath" class="form-label">Sample File Path</label>
+                        <input type="text" class="form-control" id="samplePath" name="sample_path" 
+                               placeholder="/path/to/your/sample.wav" required>
+                        <div class="form-text">Enter the full path to an audio file to find similar samples in your projects.</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="threshold" class="form-label">Similarity Threshold</label>
+                            <select class="form-select" id="threshold" name="threshold">
+                                <option value="0.9">Very High (90%)</option>
+                                <option value="0.8">High (80%)</option>
+                                <option value="0.7" selected>Medium (70%)</option>
+                                <option value="0.6">Low (60%)</option>
+                                <option value="0.5">Very Low (50%)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-info">
+                                <i data-feather="radio" class="me-2"></i>
+                                Find Similar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Tips -->
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="help-circle" class="me-2"></i>
+                    Search Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Text Search</h6>
+                        <ul class="list-unstyled">
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Search by project title, artist, or filename</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Find specific plugins or VSTs</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Look for sample filenames</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Search is case-insensitive</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Audio Similarity</h6>
+                        <ul class="list-unstyled">
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Upload or specify path to audio file</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Supports WAV, MP3, FLAC formats</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Lower threshold = more results</li>
+                            <li><i data-feather="chevron-right" width="16" height="16" class="me-1"></i> Uses spectral analysis for matching</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
